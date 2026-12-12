@@ -18,10 +18,17 @@ const value: number = empty.pop();
 const first: number = q.peek();
 // @ts-expect-error capacity is numeric
 new RingDeque(undefined, { capacity: '2' });
-// @ts-expect-error allocation hints are absent in v0.1
+// @ts-expect-error allocation hints are unsupported
 new RingDeque(undefined, { initialCapacity: 4 });
-// @ts-expect-error array-only constructor
-new RingDeque(new Set([1]));
+declare const asyncItems: AsyncIterable<number>;
+// @ts-expect-error asynchronous iterables require asynchronous consumption
+new RingDeque(asyncItems);
+// @ts-expect-error a replacement value is required
+q.replaceAt(0);
+// @ts-expect-error replacement must match the element type
+q.replaceAt(0, undefined);
+// @ts-expect-error steps must be numeric
+q.rotate('1');
 // @ts-expect-error index is required
 q.splice();
 // @ts-expect-error inserted items must match the element type

@@ -1,7 +1,7 @@
 // Modified from Denque 2.1.0 for RingDeque. See UPSTREAM.md.
 
 declare class RingDeque<T = unknown> {
-  constructor(array?: readonly T[], options?: RingDeque.Options);
+  constructor(items?: readonly T[] | Iterable<T>, options?: RingDeque.Options);
 
   readonly length: number;
   size(): number;
@@ -19,6 +19,11 @@ declare class RingDeque<T = unknown> {
   peekBack(): T | undefined;
   peekAt(index: number): T | undefined;
   get(index: number): T | undefined;
+
+  values(): IterableIterator<T>;
+  [Symbol.iterator](): IterableIterator<T>;
+  replaceAt(index: number, value: T): T | undefined;
+  rotate(steps?: number): void;
 
   removeOne(index: number): T | undefined;
   remove(index: number, count?: number): T[] | undefined;

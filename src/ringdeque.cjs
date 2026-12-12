@@ -6,7 +6,7 @@ const MAX_LENGTH = 2 ** 30 - 1;
 /**
  * Custom implementation of a double ended queue.
  */
-function RingDeque(array, options) {
+function RingDeque(items, options) {
   const capacity = options?.capacity;
   if (
     capacity !== undefined &&
@@ -22,12 +22,23 @@ function RingDeque(array, options) {
   this._head = 0;
   this._tail = 0;
 
-  if (Array.isArray(array)) {
-    this._fromArray(array);
+  if (Array.isArray(items)) {
+    this._fromArray(items);
   } else {
     this._capacityMask = 0x3;
     this._list = new Array(4);
+    if (items !== undefined && items !== null) appendIterable(this, items);
   }
+}
+
+function appendIterable(queue, items) {
+  const iterator = items[Symbol.iterator];
+  if (iterator === undefined || iterator === null) return;
+  // Read a custom iterator getter once. for-of handles IteratorClose.
+  const source = {
+    [Symbol.iterator]: () => Reflect.apply(iterator, items, []),
+  };
+  for (const item of source) queue.push(item);
 }
 
 /**
@@ -55,6 +66,45 @@ RingDeque.prototype.peekAt = function peekAt(index) {
   if (i < 0) i += len;
   i = (this._head + i) & this._capacityMask;
   return this._list[i];
+};
+
+RingDeque.prototype.replaceAt = function replaceAt(index, value) {
+  if (arguments.length < 2 || !Number.isInteger(index)) return undefined;
+  const size = this.size();
+  if (index < 0) index += size;
+  if (index < 0 || index >= size) return undefined;
+  const slot = (this._head + index) & this._capacityMask;
+  const previous = this._list[slot];
+  this._list[slot] = value;
+  return previous;
+};
+
+RingDeque.prototype.rotate = function rotate(steps = 1) {
+  if (!Number.isSafeInteger(steps))
+    throw new RangeError('steps must be a safe integer');
+  const size = this.size();
+  if (size < 2) return;
+
+  // Each turn moves one endpoint into a spare slot at the other end.
+  let turns = steps % size;
+  if (turns > size / 2) turns -= size;
+  if (turns < -size / 2) turns += size;
+  const list = this._list;
+  const mask = this._capacityMask;
+  while (turns > 0) {
+    this._head = (this._head - 1) & mask;
+    this._tail = (this._tail - 1) & mask;
+    list[this._head] = list[this._tail];
+    list[this._tail] = undefined;
+    turns--;
+  }
+  while (turns < 0) {
+    list[this._tail] = list[this._head];
+    list[this._head] = undefined;
+    this._head = (this._head + 1) & mask;
+    this._tail = (this._tail + 1) & mask;
+    turns++;
+  }
 };
 
 /**
@@ -297,6 +347,14 @@ RingDeque.prototype.isEmpty = function isEmpty() {
  */
 RingDeque.prototype.toArray = function toArray() {
   return this._copyArray(false);
+};
+
+RingDeque.prototype.values = function values() {
+  return this.toArray().values();
+};
+
+RingDeque.prototype[Symbol.iterator] = function () {
+  return this.values();
 };
 
 /**

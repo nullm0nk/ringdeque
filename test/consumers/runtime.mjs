@@ -20,3 +20,10 @@ assert.equal(queue.peek(), 1);
 assert.equal(queue.push(4), 3);
 assert.equal(queue.get(-1), 4);
 assert.deepEqual(queue.toArray(), [2, 3, 4]);
+
+const numbers = new RingDeque(new Set([1, 2, 3, 4]));
+const snapshot = numbers.values();
+numbers.rotate(1);
+assert.equal(numbers.replaceAt(-1, 99), 3);
+assert.deepEqual([...numbers], [4, 1, 2, 99]);
+assert.deepEqual(Array.from(snapshot), [1, 2, 3, 4]);

@@ -15,3 +15,9 @@ const removed: string[] | undefined = inferred.splice(-1);
 const shared: typeof Require = Default;
 const sharedBack: typeof RingDeque = shared;
 export { values, first, removed, sharedBack };
+
+const letters = new Default('abc');
+letters.rotate(-1);
+export const previous: string | undefined = letters.replaceAt(0, 'x');
+export const snapshot: IterableIterator<string> = letters.values();
+export const clone: string[] = [...new RingDeque(letters)];

@@ -24,6 +24,8 @@ const operation = fc.record({
     'pop',
     'shift',
     'get',
+    'rotate',
+    'replaceAt',
     'removeOne',
     'remove',
     'splice',
@@ -47,7 +49,7 @@ for (const capacity of [0, 1, 3, 9, 31]) {
         fc.array(operation, { maxLength: 180 }),
         (input, operations) => {
           const model = capacity ? input.slice(-capacity) : input.slice();
-          const queue = new RingDeque(input, { capacity });
+          const queue = new RingDeque(input.values(), { capacity });
           check(queue, model);
           for (const { name, index, count, inserts, value } of operations) {
             const length = model.length;
@@ -73,6 +75,21 @@ for (const capacity of [0, 1, 3, 9, 31]) {
               case 'pop':
                 actual = queue[name]();
                 expected = model[name]();
+                break;
+              case 'rotate':
+                actual = queue.rotate(index);
+                if (length) {
+                  const offset = ((-index % length) + length) % length;
+                  model.push(...model.splice(0, offset));
+                }
+                break;
+              case 'replaceAt':
+                actual = queue.replaceAt(index, value);
+                if (valid) {
+                  expected = model[pos];
+                  model[pos] = value;
+                }
+                assert.ok(Object.is(actual, expected));
                 break;
               case 'get':
                 actual = queue.get(index);
@@ -110,6 +127,7 @@ for (const capacity of [0, 1, 3, 9, 31]) {
                 break;
             }
             assert.deepEqual(actual, expected, name);
+            assert.deepEqual([...queue], model);
             check(queue, model);
           }
         },
