@@ -19,11 +19,20 @@ Property test failures show a seed and replay path. Set `RINGDEQUE_FC_PATH` to t
 
 To compare performance with the original implementation, pass the pristine Denque 2.1.0 `index.js` path to `npm run bench -- /absolute/path/to/index.js`. Workload sizes, environment, checksums, samples and medians are emitted as JSON lines. Run benchmarks on an otherwise idle machine.
 
-## Owner release review
+## Owner release checklist
 
-1. Resolve the provisional name, brand and owner support identity. Review the exact source revision and notices with the final tarball.
-2. Run the validation commands on a clean checkout, review CI and advisories, and record the verified artifact checksum.
-3. Secure the npm account with a passkey or two-factor authentication and confirm access to the intended repository and workflow. Verify current npm CLI, runner and provider requirements. See [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
-4. After release approval, create the unscoped public package by publishing the reviewed tarball from the owner's authenticated account, or use staged publishing and approve it with 2FA. See [Creating and publishing unscoped public packages](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/).
-5. In the package settings, add the trusted publisher for the intended repository and workflow. Review OIDC permissions and provenance, complete the first successful trusted publish within two days of configuration, and review token restrictions. See [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
-6. After the owner publishes, verify the public metadata, integrity and installed behavior from the registry.
+The release workflow runs on pushed `v*` tags in `nullm0nk/ringdeque`. The tagged commit must be on main and the tag must match the stable version in package.json. GitHub runs the full integration matrix, packs once in the release job, checks that tarball with the package, type and runtime consumers, and passes it to the npm environment. To rehearse locally, run `GITHUB_REF_NAME=v0.1.0 npm run check:release` with the current version. The verified file is `dist/ringdeque.tgz`.
+
+### First release
+
+1. Confirm the public name and support details. Review the notices, changelog, CI, advisories and tarball. Push main and wait for the integration workflow to pass.
+2. Enable npm account 2FA. In GitHub Settings → Environments, create `npm` and allow deployment tags matching `v*`. Restrict creation of release tags to trusted maintainers using repository rulesets.
+3. Create a short-lived npm granular token with Packages and scopes set to Read and write (stage only). Select all packages because the new name has no package entry yet. Leave organization permissions unset. Store the token as the GitHub **environment secret** `NPM_TOKEN` in `npm`. [npm token permissions](https://docs.npmjs.com/getting-started/working_with_tokens/)
+4. From the verified main commit run `git tag -a v0.1.0 -m "RingDeque 0.1.0"` and `git push origin v0.1.0`. This triggers public registry activity. npm creates a public `0.0.0-stage` placeholder for a new name. The real release awaits approval. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
+5. In npm account settings → Staged Packages, verify the name, version, latest tag and shasum against the GitHub staging log. Approve with 2FA. Confirm with `npm view ringdeque@0.1.0 version dist.integrity`. Revoke the temporary token and remove the GitHub secret.
+
+### Later releases
+
+1. When ready for the next release, open the npm package settings → Trusted Publisher → GitHub Actions. Enter owner `nullm0nk`, repository `ringdeque`, workflow filename `publish.yml` and environment `npm`. Allow direct publishing. Separate dist-tag management permission is unnecessary. The first successful trusted publish must occur within two days of configuration. Recreate expired configurations. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+2. Commit the changelog, start from clean main, and run `npm version patch` or `npm version minor` to create the version commit and tag. Push main first and then push the exact generated tag, for example `git push origin v0.1.1`. Later tags publish directly via OIDC. Verify the published integrity against the release log.
+3. If a run fails, inspect npm for an existing stage or published version before retrying. Re-run failed jobs after fixing environment configuration. Published name/version pairs cannot be reused.

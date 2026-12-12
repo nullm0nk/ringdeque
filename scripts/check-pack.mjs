@@ -18,6 +18,16 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const npmCli = process.env.npm_execpath;
 assert.ok(npmCli, 'Run this check from npm scripts');
 const mode = process.argv[2];
+const release = mode === 'release';
+const source = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+if (release) {
+  assert.match(source.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(
+    process.env.GITHUB_REF_NAME,
+    'v' + source.version,
+    'Release tag must match package.json',
+  );
+}
 const temp = mkdtempSync(join(tmpdir(), 'ringdeque-pack-'));
 const node = (args, cwd = root, capture = false) =>
   execFileSync(process.execPath, args, {
@@ -87,7 +97,7 @@ function installFixture(type, tarball) {
   );
   const manifest = json(join(installed, 'package.json'));
   assert.equal(manifest.name, 'ringdeque');
-  assert.equal(manifest.version, '0.1.0');
+  assert.equal(manifest.version, source.version);
   assert.equal(manifest.license, 'Apache-2.0');
   assert.equal(manifest.engines.node, '>=22');
   assert.deepEqual(Object.keys(manifest.exports), ['.']);
@@ -138,7 +148,7 @@ try {
     assert.deepEqual(report.files.map((file) => file.path).sort(), allowed);
   }
   const tarball = join(temp, pack.filename);
-  if (mode === 'verify') {
+  if (release || mode === 'verify') {
     node([
       join(root, 'node_modules', 'publint', 'src', 'cli.js'),
       '--strict',
@@ -161,7 +171,7 @@ try {
   }
   const cjs = installFixture('commonjs', tarball);
   const esm = installFixture('module', tarball);
-  if (mode === 'types') {
+  if (release || mode === 'types') {
     writeFileSync(join(esm, 'readme.mts'), example(esm, 'README.md', 'ts'));
     const strict = [
       '--strict',
@@ -204,7 +214,7 @@ try {
       esm,
     );
   }
-  if (mode === 'runtime') {
+  if (release || mode === 'runtime') {
     node(['runtime.cjs'], cjs);
     node(['runtime.mjs'], esm);
     const readme = example(cjs, 'README.md', 'js');
@@ -271,6 +281,11 @@ try {
       );
       console.log('Coexistence with Denque 2.1.0 verified.');
     }
+  }
+  if (release) {
+    const output = join(root, 'dist');
+    mkdirSync(output, { recursive: true });
+    cpSync(tarball, join(output, 'ringdeque.tgz'));
   }
   console.log(
     `${mode} passed for ${pack.filename} (${pack.size} bytes, ${pack.integrity}).`,

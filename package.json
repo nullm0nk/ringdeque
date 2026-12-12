@@ -46,7 +46,8 @@
     "test:types": "node scripts/check-pack.mjs types",
     "verify:package": "node scripts/check-pack.mjs verify",
     "test:pack": "node scripts/check-pack.mjs runtime",
-    "bench": "node benchmark/compare.cjs"
+    "bench": "node benchmark/compare.cjs",
+    "check:release": "node scripts/check-pack.mjs release"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
@@ -56,5 +57,13 @@
     "prettier": "3.10.2",
     "publint": "0.3.25",
     "typescript": "6.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nullm0nk/ringdeque.git"
+  },
+  "homepage": "https://github.com/nullm0nk/ringdeque#readme",
+  "bugs": {
+    "url": "https://github.com/nullm0nk/ringdeque/issues"
   }
 }

@@ -397,3 +397,16 @@ core.autocrlf=true reproduced 31 Prettier warnings. With .gitattributes
 enforcing LF for text, a fresh checkout under that Git setting passed
 npm ci --ignore-scripts and all six workflow checks on Node 24.24.0.
 Hosted Windows confirmation is pending.
+
+### GitHub release automation
+
+The owner reported the Windows follow-up passed. Added reusable integration
+and tag-driven publish workflows, GitHub metadata, and a single-artifact
+release check. See CONTRIBUTING.md for the owner setup. The first v0.1.0
+tag uses npm staging with manual approval. Later stable tags use Trusted
+Publishing. The earlier candidate checksum predates the metadata changes.
+Local checks passed with actionlint 1.7.9, ESLint, Prettier, 65 runtime tests,
+packed release checks, and npm staging and publishing dry runs on Node 26.
+A mismatched tag failed as intended. A temporary clean copy passed the
+0.1.1 version bump, packed release check and publication dry run.
+Hosted release execution and registry authentication await owner setup.
