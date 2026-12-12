@@ -410,3 +410,13 @@ packed release checks, and npm staging and publishing dry runs on Node 26.
 A mismatched tag failed as intended. A temporary clean copy passed the
 0.1.1 version bump, packed release check and publication dry run.
 Hosted release execution and registry authentication await owner setup.
+
+### v0.1.1 publishing rehearsal
+
+The registry confirmed 0.1.0 as latest, published December 12, 2026. The
+owner confirmed removal of the bootstrap token and GitHub secret. Prepared
+0.1.1 with updated docs, badges and an OIDC-only publish job. The version
+is already in both manifests. Push main before tagging the verified commit.
+Node 26.15.0 and npm 12.2.3 passed clean install, lint, formatting, 65 tests,
+actionlint, the v0.1.1 release check and a public npm publish dry run using
+the verified 13-file archive. Live OIDC validation requires the hosted release.

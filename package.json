@@ -1,6 +1,6 @@
 {
   "name": "ringdeque",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A circular-buffer double-ended queue with CommonJS, ESM, and bundled types.",
   "modificationNotice": "Modified from the Denque 2.1.0 manifest for RingDeque. See UPSTREAM.md.",
   "license": "Apache-2.0",

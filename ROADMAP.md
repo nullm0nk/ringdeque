@@ -1,8 +1,7 @@
 # RingDeque roadmap
 
-Status: local v0.1.0 candidate and proposed v0.2.0 release plan, 2026-12-12. Update statuses from verified implementation
-and release evidence. This is an independent project's plan, not an announcement
-or promise from Denque's maintainers.
+RingDeque v0.1.0 is available on [npm](https://www.npmjs.com/package/ringdeque/v/0.1.0).
+The proposed v0.2.0 release reflects RingDeque's independent plans.
 
 ## Why RingDeque?
 
@@ -17,8 +16,7 @@ successor and are not taking over the original npm package.
 
 ## v0.1.0 — independent, modern, verified foundation
 
-The foundation is implemented and validated locally. Publication and final name
-review are pending.
+Published on December 12, 2026.
 
 - [x] Independent package, exported constructor, repository identity, attribution,
   migration guide and fresh release history.

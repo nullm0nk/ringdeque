@@ -1,5 +1,9 @@
 # RingDeque
 
+[![npm version](https://img.shields.io/npm/v/ringdeque)](https://www.npmjs.com/package/ringdeque)
+[![CI](https://github.com/nullm0nk/ringdeque/actions/workflows/integration.yml/badge.svg?branch=main)](https://github.com/nullm0nk/ringdeque/actions/workflows/integration.yml)
+[![License](https://img.shields.io/npm/l/ringdeque)](https://github.com/nullm0nk/ringdeque/blob/main/LICENSE)
+
 > Modified from the Denque 2.1.0 README for RingDeque. See [UPSTREAM.md](UPSTREAM.md).
 
 RingDeque is a double-ended queue backed by a circular buffer. It has zero runtime dependencies, ships bundled TypeScript declarations, and shares one constructor across CommonJS and ESM.

@@ -49,19 +49,10 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '26'
-          registry-url: https://registry.npmjs.org/
           package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: ringdeque-distribution
           path: dist
-      - name: Stage the first release for npm approval
-        if: github.ref_name == 'v0.1.0'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          test -n "$NODE_AUTH_TOKEN" || { echo 'Set NPM_TOKEN in the npm environment'; exit 1; }
-          npm stage publish ./dist/ringdeque.tgz --access public --ignore-scripts
       - name: Publish via npm Trusted Publishing
-        if: github.ref_name != 'v0.1.0'
         run: npm publish ./dist/ringdeque.tgz --access public --ignore-scripts

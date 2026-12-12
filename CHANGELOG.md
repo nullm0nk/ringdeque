@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.1.0 — local release candidate
+## 0.1.1
+
+- Added links to the npm version, CI status and license in the README.
+- Updated the release workflow to use npm Trusted Publishing for every release tag.
+
+## 0.1.0 — 2026-12-12
 
 - Independent package with a shared CommonJS and ESM constructor and bundled generic declarations.
 - Correct logical indexing and slot cleanup for negative and wrapped removals and splice.

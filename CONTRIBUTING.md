@@ -21,18 +21,9 @@ To compare performance with the original implementation, pass the pristine Denqu
 
 ## Owner release checklist
 
-The release workflow runs on pushed `v*` tags in `nullm0nk/ringdeque`. The tagged commit must be on main and the tag must match the stable version in package.json. GitHub runs the full integration matrix, packs once in the release job, checks that tarball with the package, type and runtime consumers, and passes it to the npm environment. To rehearse locally, run `GITHUB_REF_NAME=v0.1.0 npm run check:release` with the current version. The verified file is `dist/ringdeque.tgz`.
+The release workflow runs on pushed `v*` tags in `nullm0nk/ringdeque`. The tagged commit must be on main and the tag must match the stable version in package.json. GitHub runs the full integration matrix, packs once in the release job, checks that tarball with the package, type and runtime consumers, and passes it to the npm environment. To rehearse locally, run `GITHUB_REF_NAME=v0.1.1 npm run check:release` with the current version. The verified file is `dist/ringdeque.tgz`.
 
-### First release
-
-1. Confirm the public name and support details. Review the notices, changelog, CI, advisories and tarball. Push main and wait for the integration workflow to pass.
-2. Enable npm account 2FA. In GitHub Settings → Environments, create `npm` and allow deployment tags matching `v*`. Restrict creation of release tags to trusted maintainers using repository rulesets.
-3. Create a short-lived npm granular token with Packages and scopes set to Read and write (stage only). Select all packages because the new name has no package entry yet. Leave organization permissions unset. Store the token as the GitHub **environment secret** `NPM_TOKEN` in `npm`. [npm token permissions](https://docs.npmjs.com/getting-started/working_with_tokens/)
-4. From the verified main commit run `git tag -a v0.1.0 -m "RingDeque 0.1.0"` and `git push origin v0.1.0`. This triggers public registry activity. npm creates a public `0.0.0-stage` placeholder for a new name. The real release awaits approval. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
-5. In npm account settings → Staged Packages, verify the name, version, latest tag and shasum against the GitHub staging log. Approve with 2FA. Confirm with `npm view ringdeque@0.1.0 version dist.integrity`. Revoke the temporary token and remove the GitHub secret.
-
-### Later releases
-
-1. When ready for the next release, open the npm package settings → Trusted Publisher → GitHub Actions. Enter owner `nullm0nk`, repository `ringdeque`, workflow filename `publish.yml` and environment `npm`. Allow direct publishing. Separate dist-tag management permission is unnecessary. The first successful trusted publish must occur within two days of configuration. Recreate expired configurations. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
-2. Commit the changelog, start from clean main, and run `npm version patch` or `npm version minor` to create the version commit and tag. Push main first and then push the exact generated tag, for example `git push origin v0.1.1`. Later tags publish directly via OIDC. Verify the published integrity against the release log.
-3. If a run fails, inspect npm for an existing stage or published version before retrying. Re-run failed jobs after fixing environment configuration. Published name/version pairs cannot be reused.
+1. Confirm the GitHub environment `npm` permits release tags. Under npm Trusted Publishing, configure GitHub Actions for `nullm0nk/ringdeque`, filename `publish.yml`, environment `npm`, with direct publishing enabled. A new configuration requires a successful publish within two days. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+2. Prepare the changelog and version together. If the version still needs updating, run `npm version patch --no-git-tag-version --ignore-scripts` for a patch release. Review and commit the manifest, lockfile, and changelog together.
+3. Push main and wait for CI to pass. On the verified commit, create and push the matching tag. For example, run `git tag -a v0.1.1 -m "RingDeque 0.1.1"` followed by `git push origin v0.1.1`. Pushing the tag triggers a public npm release via OIDC.
+4. Compare `npm view ringdeque@0.1.1 dist.integrity` for the released version with the release check log. If publishing fails, check whether the version is already live before retrying. Published versions cannot be reused.
