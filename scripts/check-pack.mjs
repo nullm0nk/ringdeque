@@ -54,14 +54,15 @@ const allowed = [
 ].sort();
 const compiler = join(root, 'node_modules', 'typescript', 'bin', 'tsc');
 
-function example(consumer, file, language) {
+function example(consumer, file, language, number = 1) {
   const source = readFileSync(
     join(consumer, 'node_modules', 'ringdeque', file),
     'utf8',
   );
   const start = '```' + language + '\n';
-  assert.ok(source.includes(start), `Missing ${language} example in ${file}`);
-  return source.split(start)[1].split('```')[0];
+  const block = source.split(start)[number];
+  assert.ok(block, `Missing ${language} example in ${file}`);
+  return block.split('```')[0];
 }
 
 function installFixture(type, tarball) {
@@ -232,6 +233,23 @@ try {
         "require('node:assert/strict').deepEqual([queue.toArray(), queue.peek(), queue.get(-1)], [[1, 2, 3], 1, 3]);",
     );
     node(['api.cjs'], cjs);
+    node(
+      [
+        '-e',
+        example(cjs, 'README.md', 'js', 2) +
+          "require('node:assert/strict').deepEqual([...turns], ['Lee', 'Jo', 'Ada']);",
+      ],
+      cjs,
+    );
+    node(
+      [
+        '-e',
+        "const RingDeque = require('ringdeque');\n" +
+          example(cjs, 'docs/API.md', 'js', 2) +
+          "require('node:assert/strict').deepEqual(jobs.toArray(), [{id:12},{id:8}]);",
+      ],
+      cjs,
+    );
     const bundle = join(esm, 'browser.js');
     await build({
       entryPoints: [join(esm, 'browser.mjs')],

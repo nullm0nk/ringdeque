@@ -435,3 +435,75 @@ growth 2.4386 / 2.3078, construction 0.5521 / 0.6861, toArray 0.0790 /
 0.1156, interior 0.1192 / 0.0880 and bounded 1.6049 / 1.4641.
 Temporary samples are in /tmp/ringdeque-011-baseline.jsonl. Repeat the
 comparison against the tag alongside feature work to control for machine load.
+
+### v0.2.0 implementation and local validation
+
+Owner approved the scope. Runtime commit e09e2cc adds synchronous iterable
+construction, call-time shallow snapshot iterators, replaceAt and rotate.
+The constructor validates capacity first, retains the indexed array path,
+reads a custom iterator getter once and closes the iterator on insertion
+failure. Rotation moves the shorter side through spare slots in constant
+extra space. The candidate manifest and lockfile are at 0.2.0. The owner
+controls the release tag and publication.
+
+The Linux x64 runtime suite passed 71/71 with zero skips on Node 22.24.0,
+24.24.0 and 26.15.0. On Node 26.15.0 with npm 12.2.3, npm ci --ignore-scripts,
+lint, format:check, test, test:types, verify:package, test:pack and
+GITHUB_REF_NAME=v0.2.0 npm run check:release passed. The latter included
+Chromium and a separate Denque 2.1.0 install. Strict NodeNext and bundler
+fixtures exercise the new types. The installed CJS and ESM consumers and
+browser bundle exercise all four features. The API and README examples run
+from the installed artifact. Hosted 0.2.0 CI remains pending.
+
+The local dist/ringdeque.tgz has 13 entries, 16,645 bytes, SHA-256
+`53cfae5e919241fbeb26a53acf198a14b5a3bf992e0a7eb28470b21b37558796`.
+
+#### Performance review
+
+The same host and Node 26.15.0 ran npm run bench against the unchanged
+v0.1.1 runtime extracted via git show. Seed 1739, eight warmups, nine
+measured trials per case and 300,000 target items. Initial construction
+and lookup timings varied. Moving the custom iterator adapter outside
+the constructor keeps closures off the array path. Three subsequent
+comparisons showed no case above 10% slowdown in all three runs.
+For example, 1,024-item construction varied from 47% faster to 81% slower.
+The following are medians of three trial medians in milliseconds. Raw
+local results are /tmp/rd-compare-{4,5,6}.jsonl and /tmp/rd-features.jsonl.
+
+| Workload | Size | 0.1.1 | 0.2.0 |
+| --- | ---: | ---: | ---: |
+| fifo | 1024 | 1.4188 | 1.4091 |
+| lifo | 1024 | 1.5000 | 1.4744 |
+| bothEnds | 1024 | 2.4900 | 2.5150 |
+| lookup | 1024 | 1.2503 | 1.2290 |
+| growth | 1024 | 2.2324 | 2.3494 |
+| construction | 1024 | 0.5631 | 0.5262 |
+| toArray | 1024 | 0.0693 | 0.0700 |
+| interior | 1024 | 0.1290 | 0.1192 |
+| bounded | 1024 | 1.5456 | 1.6518 |
+| fifo | 16384 | 1.5127 | 1.4421 |
+| lifo | 16384 | 1.4942 | 1.4906 |
+| bothEnds | 16384 | 2.6907 | 2.7181 |
+| lookup | 16384 | 1.2950 | 1.3231 |
+| growth | 16384 | 2.4000 | 2.5173 |
+| construction | 16384 | 0.7507 | 0.7472 |
+| toArray | 16384 | 0.1982 | 0.1805 |
+| interior | 16384 | 0.0979 | 0.0928 |
+| bounded | 16384 | 1.4419 | 1.4464 |
+
+The deterministic benchmark/features.cjs experiments used eight warmups,
+nine trials, sequential inputs and ceil(1,000,000 / size) repetitions.
+At 1,024 items, full snapshot traversal took 2.071 ms versus 17.701 ms
+for the lazy generator prototype. Stopping after one item took 0.645 ms
+versus 0.038 ms. Snapshots provide predictable mutation semantics at an
+O(n) startup and memory cost. Use peek for single reads.
+
+P1 allocation review used a prototype that reserved backing slots on the
+baseline. At 1,024 items, a matching hint raised fill time from 4.651 to
+8.124 ms. At 16,384 items, it reduced fill time from 6.031 to 4.142 ms,
+while steady churn was similar (7.222 versus 7.157 ms). An eightfold
+overestimate at 1,024 retained 16,384 slots versus 2,048. Defer the API
+until bounds and representative workloads justify it. For #52 the API
+guide demonstrates first-match removal by ID. SameValueZero deletion
+could avoid snapshot copying, while predicate deletion requires a policy
+for reentrant mutation. Both remain design questions.

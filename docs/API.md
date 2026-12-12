@@ -4,7 +4,11 @@
 
 ## Construction
 
-`new RingDeque<T>(array?, options?)` copies an optional readonly array in front-to-back order. Omission or `undefined` creates an empty deque. Non-array inputs are treated as omitted by JavaScript. Sparse array holes ordinarily read as `undefined`. TypeScript does not track holes, so use an element type including `undefined` if the input can be sparse. Objects remain the same objects, and duplicates and explicit `undefined` are retained.
+`new RingDeque<T>(items?, options?)` accepts a readonly array or a finite synchronous iterable. Arrays use indexed copying even if they override iteration. Other iterables are consumed once in order, like repeated pushes. Strings yield Unicode code points. A capacity bounds retained entries, but construction still consumes the entire source. A source that never ends prevents construction from completing.
+
+Capacity is validated before reading the source. Missing input, null and JavaScript values without a synchronous iterator create an empty deque. TypeScript accepts omitted or undefined input and synchronous sources. Invalid iterator methods throw TypeError. Iterator errors propagate, and a failed insertion closes the source according to for-of semantics.
+
+Sparse array holes ordinarily read as `undefined`. TypeScript does not track holes, so use an element type including `undefined` if the input can be sparse. Objects remain the same objects, and duplicates and explicit `undefined` are retained.
 
 `options.capacity` is the maximum number of retained items. Omission, zero, and `Infinity` allow unbounded growth up to the implementation limit. Finite positive capacities must be integers no greater than 1,073,741,823. Other values throw `RangeError`. Construction retains the last items when the input exceeds the capacity. A mutation that would require more than the implementation limit throws `RangeError`. Practical limits also depend on available memory.
 
@@ -28,6 +32,29 @@ queue.unshift(1); // 3
 queue.toArray(); // [1, 2, 3]
 queue.peek(); // 1
 queue.get(-1); // 3
+```
+
+## Iteration, replacement and rotation
+
+- `values()` and `[Symbol.iterator]()` each return a fresh forward iterator over a shallow snapshot. Creating it takes O(n) time and space. Each next step takes O(1). Removing a value from the deque leaves it available to existing snapshots. Mutations to shared objects remain visible. Spread, for-of and Array.from use this same behavior.
+- `replaceAt(index, value)` overwrites one existing slot in O(1) and returns the previous item. It accepts the same indices as `peekAt`. Invalid indices and an omitted value return `undefined` without mutation. Passing `undefined` explicitly stores it. Length and capacity stay fixed.
+- `rotate(steps = 1)` moves the back item to the front for each positive step and the front item to the back for each negative step. It returns `undefined`. Invalid steps throw RangeError before mutation, even on an empty deque. Use safe integers. Zero, full turns, and rotation of fewer than two items have no effect. For length n and normalized rightward distance k, rotation moves min(k, n − k) items with O(1) extra space and preserves the backing allocation.
+
+### Remove the first matching object
+
+Iterate with an index and stop immediately after removal. The snapshot keeps the original indices, so continuing to remove by those indices could target the wrong object.
+
+```js
+const jobs = new RingDeque([{ id: 8 }, { id: 12 }, { id: 8 }]);
+let index = 0;
+for (const job of jobs) {
+  if (job.id === 8) {
+    jobs.removeOne(index);
+    break;
+  }
+  index++;
+}
+jobs.toArray(); // [{ id: 12 }, { id: 8 }]
 ```
 
 ## Interior edits

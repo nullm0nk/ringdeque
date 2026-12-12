@@ -6,4 +6,13 @@ queue.push(4);
 if (Default !== RingDeque || queue.shift() !== 2 || queue.peekBack() !== 4) {
   throw new Error('Bundled deque behavior differs');
 }
+const turns = new RingDeque(new Set([1, 2, 3]));
+const snapshot = turns.values();
+turns.rotate();
+if (
+  turns.replaceAt(-1, 4) !== 2 ||
+  [...turns].join() !== '3,1,4' ||
+  [...snapshot].join() !== '1,2,3'
+)
+  throw new Error('Bundled iteration and edits differ');
 document.body.textContent = 'ringdeque-browser-ok';

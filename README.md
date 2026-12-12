@@ -49,9 +49,25 @@ Use `push` and `unshift` to insert at the back and front, and `pop` and `shift` 
 
 End operations are amortized O(1) and reads by index are O(1). Interior edits, resizing, and copying can take linear time. See the [API reference](docs/API.md) for return values, negative indices, sparse arrays, and bounded splice behavior. The [migration guide](docs/MIGRATION.md) covers changes from Denque.
 
+## Iteration and rotation in 0.2.0
+
+Use a deque to cycle through a turn order. Positive steps move the last item to the front. A negative step moves the first item to the back.
+
+```js
+const RingDeque = require('ringdeque');
+const turns = new RingDeque(new Set(['Ada', 'Sam', 'Jo']));
+const original = turns.values();
+turns.rotate(-1);
+turns.replaceAt(0, 'Lee'); // 'Sam'
+[...turns]; // ['Lee', 'Jo', 'Ada']
+[...original]; // ['Ada', 'Sam', 'Jo']
+```
+
+Each iterator takes a shallow snapshot when created. Later edits leave its order intact. For a single read, use `peek()` or `get(index)` to avoid copying the deque.
+
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for planned v0.2.0 work and the upstream requests behind it.
+See [ROADMAP.md](ROADMAP.md) for the upstream requests and remaining design questions.
 
 ## License and attribution
 

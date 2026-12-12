@@ -1,4 +1,12 @@
-# Migrating from Denque 2.1.0
+# Migrating to RingDeque 0.2.0
+
+## From RingDeque 0.1.x
+
+The constructor now consumes synchronous iterables, including strings, sets, typed arrays and other deques. JavaScript callers that passed such inputs expecting an empty deque should omit the first argument or pass `undefined`. Arrays keep their indexed copy behavior. A source iterator can execute code and throw during construction.
+
+Deque instances now support iteration. Spread and Array.from take shallow snapshots, so later changes to the deque leave existing iterators intact. See the [API reference](API.md) for `replaceAt` and `rotate`.
+
+## From Denque 2.1.0
 
 Install `ringdeque` and change `require('denque')` to `require('ringdeque')`. For ESM, use either `import RingDeque from 'ringdeque'` or `import { RingDeque } from 'ringdeque'`. Both resolve to the same constructor as CommonJS. The documented root export is the only package import path. Replace any deep imports.
 

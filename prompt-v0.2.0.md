@@ -1,6 +1,6 @@
 # RingDeque 0.2.0 feature proposal
 
-Awaiting owner approval. Start from tag `v0.1.1` at `7d1ce28`. Read AGENTS.md,
+Approved by the owner. Start from tag `v0.1.1` at `7d1ce28`. Read AGENTS.md,
 ROADMAP.md and the baseline measurements in context.md. Preserve the single
 CommonJS implementation, shared ESM identity, array fast path and retention
 semantics. Implement in small tested commits after scope approval.

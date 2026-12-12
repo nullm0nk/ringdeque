@@ -1,7 +1,7 @@
 # RingDeque roadmap
 
 RingDeque v0.1.0 is available on [npm](https://www.npmjs.com/package/ringdeque/v/0.1.0).
-The proposed v0.2.0 release reflects RingDeque's independent plans.
+The v0.2.0 features below are implemented locally and await publication.
 
 ## Why RingDeque?
 
@@ -37,55 +37,28 @@ Published on December 12, 2026.
 
 ## v0.2.0 — community-requested deque operations
 
-This is the next planned feature release, to be implemented after the foundation
-is complete and a short design review. The APIs below are proposals, not yet
-available in the package. Preserve existing v0.1 behavior for valid inputs.
+The four core operations are implemented against the published v0.1.1 baseline.
+See the [API reference](docs/API.md) for behavior and examples.
 
 | Request | Planned deliverable | Priority | Status |
 | --- | --- | --- | --- |
-| [#57](https://github.com/invertase/denque/issues/57) | Non-destructive iteration, `values()` and `[Symbol.iterator]()` | P0 | Planned |
-| [#48](https://github.com/invertase/denque/issues/48) | `replaceAt(index, value)` | P0 | Planned |
-| Independent addition accompanying #57 | Construct from finite synchronous iterables | P0 | Planned |
-| [#53](https://github.com/invertase/denque/issues/53) | Python-style `rotate(steps = 1)` | P0 | Planned |
+| [#57](https://github.com/invertase/denque/issues/57) | Non-destructive iteration, `values()` and `[Symbol.iterator]()` | P0 | Implemented |
+| [#48](https://github.com/invertase/denque/issues/48) | `replaceAt(index, value)` | P0 | Implemented |
+| Independent addition accompanying #57 | Construct from finite synchronous iterables | P0 | Implemented |
+| [#53](https://github.com/invertase/denque/issues/53) | Python-style `rotate(steps = 1)` | P0 | Implemented |
 | [#42](https://github.com/invertase/denque/issues/42) | Opt-in `initialCapacity` separate from retention `capacity` | P1 | Planned, benchmark gate |
-| [#52](https://github.com/invertase/denque/issues/52) | Removal by value or predicate, with explicit equality semantics | P1 | Design review, target v0.2.0 |
+| [#52](https://github.com/invertase/denque/issues/52) | Removal by value or predicate, with explicit equality semantics | P1 | Usage example available, API under review |
 
-### Proposed behavior and acceptance tests
+### Remaining design decisions
 
-1. **Iteration (#57).** Yield logical front-to-back values, including duplicate
-   and `undefined` items. Support `for...of`, spread and `Array.from`. Preferred
-   initial design: `values()` captures a shallow snapshot at call time and
-   returns the snapshot's iterator; `[Symbol.iterator]` delegates to it. This
-   gives deterministic results even if the deque is subsequently mutated, with
-   O(n) time and memory at iterator creation and O(1) per next step. Compare a
-   lazy alternative during design review; do not silently switch semantics or
-   add hot-path mutation bookkeeping without measurement. Test wraparound,
-   empty queues, nested iterators, mutation after creation and exhaustion.
-2. **Iterable construction.** Extend the first constructor argument from arrays
-   to finite synchronous `Iterable<T>`; preserve the optimized array path and
-   existing capacity semantics. Test sets, generators, typed arrays, strings
-   (Unicode code points), empty iterables and iterator errors. Define invalid
-   argument behavior and iterator closing before implementing. Do not consume
-   async iterables; no runtime dependency. Avoid retaining the entire input
-   for a bounded queue if streaming can preserve behavior.
-3. **Replace at index (#48).** Proposed signature
-   `replaceAt(index: number, value: T): T | undefined`. Match the existing
-   `peekAt` valid index domain (including negative indices). Return the previous
-   value; invalid/out-of-range index leaves the queue unchanged and returns
-   `undefined`. Require an explicit second argument (explicit undefined is a
-   valid value for a compatible T). Do not insert, resize, shift or alter length.
-   O(1) direct slot replacement. Test negative boundaries, wraparound, empty,
-   duplicate objects, undefined, non-integer/NaN/Infinity and full bounded deque.
-4. **Rotation (#53).** Proposed `rotate(steps = 1): void`. Positive integer
-   steps move elements from back to front, negative steps front to back; reduce
-   modulo length, use the shorter direction, and preserve length and identity.
-   Validate safe integer steps before mutation; invalid steps throw a documented
-   RangeError. Zero, empty and singleton are no-ops for valid steps. Do not merely
-   shift head/tail across unoccupied slots. Use ring-aware moves and test against
-   an array model across wraparound, both signs, large steps and retention bounds.
-   Target O(min(k, n-k)) work for normalized k, subject to implementation review;
-   document actual resize/space cost, not blanket O(1).
-5. **Initial allocation (#42).** Proposed options member `initialCapacity` is
+The allocation prototype helped some large fills but slowed smaller fills.
+An oversized hint also retained more slots under steady churn. A safe ceiling
+and evidence across workloads are still needed. For removal by ID, the
+[example](docs/API.md#remove-the-first-matching-object) stops after the first
+match. A dedicated equality method would avoid the snapshot allocation.
+A predicate API also needs a policy for mutations during the search.
+
+1. **Initial allocation (#42).** Proposed options member `initialCapacity` is
    a hint for usable element slots, not a logical maximum. Validate finite safe
    integer range, define zero/default, reserve a spare slot and round internal
    length to a safe power of two. Set a documented guard on oversize/overflow
@@ -96,7 +69,7 @@ available in the package. Preserve existing v0.1 behavior for valid inputs.
    reimplement them blindly. Retain default behavior if a hint is absent. Ship
    only after evidence demonstrates value and acceptable overhead; otherwise
    record the blocker and keep the request planned.
-6. **Removal by value/predicate (#52).** This issue asks for usage guidance,
+2. **Removal by value/predicate (#52).** This issue asks for usage guidance,
    rather than prescribing a specific API. Proposed `delete(value: T): boolean`
    removes the first SameValueZero match (NaN matches NaN; objects by identity);
    proposed `deleteWhere(predicate: (value: T, index: number) => boolean): boolean`
@@ -107,29 +80,6 @@ available in the package. Preserve existing v0.1 behavior for valid inputs.
    wrapped buffers and bounded queues; no removal on a throwing non-mutating
    predicate. Expected linear search/move cost. The design review must resolve
    return names, errors and reentrancy before implementation.
-
-Illustrative future usage (not a v0.1.0 example):
-
-```ts
-import { RingDeque } from 'ringdeque';
-
-const queue = new RingDeque(new Set([10, 20, 30]));
-queue.replaceAt(1, 25); // proposed: returns 20
-queue.rotate(1);       // [30, 10, 25]
-console.log([...queue]);
-```
-
-### Before starting v0.2.0
-
-- Freeze the verified v0.1.0 baseline and capture runtime/API/benchmark evidence.
-- Review each issue and the actual implementation; determine if already covered.
-- Write `prompt-v0.2.0.md` with approved names, exact signatures, mutation and
-  capacity semantics, acceptance tests, non-goals and independent release checks.
-- Review trade-offs briefly with the owner; P0 work is the next feature release
-  target, P1 work can be deferred only with an explicit technical reason.
-- Implement and test in small milestones, keep the public roadmap and changelog
-  truthful, and update README/API docs only when features exist. No automatic
-  publication. Do not claim upstream issues are closed by our independent work.
 
 ## Additional investigation and later work
 

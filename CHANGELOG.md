@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Construct from finite synchronous iterables, including sets, generators and typed arrays. JavaScript now consumes iterable inputs previously treated as empty.
+- Iterate over shallow snapshots with `values()`, for-of and spread.
+- Replace a value in place with `replaceAt` and rotate in either direction with `rotate`.
+
 ## 0.1.1
 
 - Added links to the npm version, CI status and license in the README.

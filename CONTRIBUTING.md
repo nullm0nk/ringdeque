@@ -19,11 +19,13 @@ Property test failures show a seed and replay path. Set `RINGDEQUE_FC_PATH` to t
 
 To compare performance with the original implementation, pass the pristine Denque 2.1.0 `index.js` path to `npm run bench -- /absolute/path/to/index.js`. Workload sizes, environment, checksums, samples and medians are emitted as JSON lines. Run benchmarks on an otherwise idle machine.
 
+To reproduce the iteration and allocation experiments, extract the baseline with `git show v0.1.1:src/ringdeque.cjs > /tmp/ringdeque-011.cjs` and run `node benchmark/features.cjs /tmp/ringdeque-011.cjs`. Compare the release workloads with `npm run bench -- /tmp/ringdeque-011.cjs`.
+
 ## Owner release checklist
 
-The release workflow runs on pushed `v*` tags in `nullm0nk/ringdeque`. The tagged commit must be on main and the tag must match the stable version in package.json. GitHub runs the full integration matrix, packs once in the release job, checks that tarball with the package, type and runtime consumers, and passes it to the npm environment. To rehearse locally, run `GITHUB_REF_NAME=v0.1.1 npm run check:release` with the current version. The verified file is `dist/ringdeque.tgz`.
+The release workflow runs on pushed `v*` tags in `nullm0nk/ringdeque`. The tagged commit must be on main and the tag must match the stable version in package.json. GitHub runs the full integration matrix, packs once in the release job, checks that tarball with the package, type and runtime consumers, and passes it to the npm environment. To rehearse locally, run `GITHUB_REF_NAME=v0.2.0 npm run check:release` with the current version. The verified file is `dist/ringdeque.tgz`.
 
 1. Confirm the GitHub environment `npm` permits release tags. Under npm Trusted Publishing, configure GitHub Actions for `nullm0nk/ringdeque`, filename `publish.yml`, environment `npm`, with direct publishing enabled. A new configuration requires a successful publish within two days. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
 2. Prepare the changelog and version together. If the version still needs updating, run `npm version patch --no-git-tag-version --ignore-scripts` for a patch release. Review and commit the manifest, lockfile, and changelog together.
-3. Push main and wait for CI to pass. On the verified commit, create and push the matching tag. For example, run `git tag -a v0.1.1 -m "RingDeque 0.1.1"` followed by `git push origin v0.1.1`. Pushing the tag triggers a public npm release via OIDC.
-4. Compare `npm view ringdeque@0.1.1 dist.integrity` for the released version with the release check log. If publishing fails, check whether the version is already live before retrying. Published versions cannot be reused.
+3. Push main and wait for CI to pass. On the verified commit, create and push the matching tag. For example, run `git tag -a v0.2.0 -m "RingDeque 0.2.0"` followed by `git push origin v0.2.0`. Pushing the tag triggers a public npm release via OIDC.
+4. Compare `npm view ringdeque@0.2.0 dist.integrity` for the released version with the release check log. If publishing fails, check whether the version is already live before retrying. Published versions cannot be reused.
