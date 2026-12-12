@@ -10,3 +10,9 @@ typed.rotate(1);
 export const previous: number | undefined = typed.replaceAt(0, 3);
 export const snapshot: number[] = Array.from(typed.values());
 export const copy: number[] = [...typed];
+
+const jobs = new RingDeque([{ id: 2 }], { initialCapacity: 4 });
+export const matched: boolean = jobs.deleteWhere(
+  (job, index) => job.id === index,
+);
+export const deleted: boolean = jobs.delete({ id: 2 });

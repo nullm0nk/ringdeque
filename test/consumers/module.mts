@@ -21,3 +21,9 @@ letters.rotate(-1);
 export const previous: string | undefined = letters.replaceAt(0, 'x');
 export const snapshot: IterableIterator<string> = letters.values();
 export const clone: string[] = [...new RingDeque(letters)];
+
+const jobs = new RingDeque([{ id: 2 }], { initialCapacity: 4 });
+export const matched: boolean = jobs.deleteWhere(
+  (job, index) => job.id === index,
+);
+export const deleted: boolean = jobs.delete({ id: 2 });

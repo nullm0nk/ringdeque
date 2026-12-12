@@ -26,3 +26,11 @@ numbers.rotate(1);
 assert.equal(numbers.replaceAt(-1, 99), 3);
 assert.deepEqual([...numbers], [4, 1, 2, 99]);
 assert.deepEqual(Array.from(snapshot), [1, 2, 3, 4]);
+
+const jobs = new RingDeque([NaN, 1, 2], { initialCapacity: 4 });
+assert.equal(jobs.delete(NaN), true);
+assert.equal(
+  jobs.deleteWhere((item, index) => item === 2 && index === 1),
+  true,
+);
+assert.deepEqual([...jobs], [1]);

@@ -21,3 +21,9 @@ const old: number | undefined = numbers.replaceAt(-1, 3);
 numbers.rotate();
 optional.replaceAt(0, undefined);
 export const copy: number[] = [...numbers];
+
+const jobs = new RingDeque([{ id: 2 }], { initialCapacity: 4 });
+export const matched: boolean = jobs.deleteWhere(
+  (job, index) => job.id === index,
+);
+export const deleted: boolean = jobs.delete({ id: 2 });

@@ -2,6 +2,11 @@
 'use strict';
 
 const MAX_LENGTH = 2 ** 30 - 1;
+const MAX_INITIAL_CAPACITY = 2 ** 20 - 1;
+
+function rejectMutation() {
+  throw new TypeError('Cannot mutate this deque during deleteWhere');
+}
 
 /**
  * Custom implementation of a double ended queue.
@@ -19,14 +24,26 @@ function RingDeque(items, options) {
   }
   this._capacity = capacity === Infinity ? undefined : capacity;
 
+  const hint = options?.initialCapacity;
+  if (
+    hint !== undefined &&
+    (!Number.isInteger(hint) || hint < 0 || hint > MAX_INITIAL_CAPACITY)
+  ) {
+    throw new RangeError(
+      'initialCapacity must be an integer from 0 to ' + MAX_INITIAL_CAPACITY,
+    );
+  }
+  const initial = Math.min(hint ?? 0, this._capacity || MAX_LENGTH);
+  this._inPredicate = false;
   this._head = 0;
   this._tail = 0;
 
   if (Array.isArray(items)) {
-    this._fromArray(items);
+    this._fromArray(items, initial);
   } else {
-    this._capacityMask = 0x3;
-    this._list = new Array(4);
+    const slots = initial ? this._nextPowerOf2(initial) : 4;
+    this._capacityMask = slots - 1;
+    this._list = new Array(slots);
     if (items !== undefined && items !== null) appendIterable(this, items);
   }
 }
@@ -69,6 +86,7 @@ RingDeque.prototype.peekAt = function peekAt(index) {
 };
 
 RingDeque.prototype.replaceAt = function replaceAt(index, value) {
+  if (this._inPredicate) rejectMutation();
   if (arguments.length < 2 || !Number.isInteger(index)) return undefined;
   const size = this.size();
   if (index < 0) index += size;
@@ -80,6 +98,7 @@ RingDeque.prototype.replaceAt = function replaceAt(index, value) {
 };
 
 RingDeque.prototype.rotate = function rotate(steps = 1) {
+  if (this._inPredicate) rejectMutation();
   if (!Number.isSafeInteger(steps))
     throw new RangeError('steps must be a safe integer');
   const size = this.size();
@@ -164,6 +183,7 @@ RingDeque.prototype.size = function size() {
  * @param item
  */
 RingDeque.prototype.unshift = function unshift(item) {
+  if (this._inPredicate) rejectMutation();
   if (arguments.length === 0) return this.size();
   var head = (this._head - 1) & this._capacityMask;
   if (head === this._tail && this._capacityMask === MAX_LENGTH) {
@@ -188,6 +208,7 @@ RingDeque.prototype.unshift = function unshift(item) {
  * @returns {*}
  */
 RingDeque.prototype.shift = function shift() {
+  if (this._inPredicate) rejectMutation();
   var head = this._head;
   if (head === this._tail) return undefined;
   var item = this._list[head];
@@ -203,6 +224,7 @@ RingDeque.prototype.shift = function shift() {
  * @param item
  */
 RingDeque.prototype.push = function push(item) {
+  if (this._inPredicate) rejectMutation();
   if (arguments.length === 0) return this.size();
   var tail = this._tail;
   var next = (tail + 1) & this._capacityMask;
@@ -230,6 +252,7 @@ RingDeque.prototype.push = function push(item) {
  * @returns {*}
  */
 RingDeque.prototype.pop = function pop() {
+  if (this._inPredicate) rejectMutation();
   var tail = this._tail;
   if (tail === this._head) return undefined;
   var len = this._list.length;
@@ -240,6 +263,43 @@ RingDeque.prototype.pop = function pop() {
   return item;
 };
 
+RingDeque.prototype.delete = function deleteValue(value) {
+  if (this._inPredicate) rejectMutation();
+  if (arguments.length === 0) return false;
+  const size = this.size();
+  for (let i = 0; i < size; i++) {
+    const item = this._list[(this._head + i) & this._capacityMask];
+    if (item === value || (Number.isNaN(item) && Number.isNaN(value))) {
+      this.removeOne(i);
+      return true;
+    }
+  }
+  return false;
+};
+
+RingDeque.prototype.deleteWhere = function deleteWhere(predicate) {
+  if (this._inPredicate) rejectMutation();
+  if (typeof predicate !== 'function')
+    throw new TypeError('Expected a predicate');
+  const size = this.size();
+  let index = 0;
+  this._inPredicate = true;
+  try {
+    for (; index < size; index++) {
+      const item = this._list[(this._head + index) & this._capacityMask];
+      const matched = predicate(item, index);
+      if (typeof matched !== 'boolean')
+        throw new TypeError('Predicate must return a boolean');
+      if (matched) break;
+    }
+  } finally {
+    this._inPredicate = false;
+  }
+  if (index === size) return false;
+  this.removeOne(index);
+  return true;
+};
+
 /**
  * Remove and return the item at the specified index from the list.
  * Returns undefined if the list is empty.
@@ -247,6 +307,7 @@ RingDeque.prototype.pop = function pop() {
  * @returns {*}
  */
 RingDeque.prototype.removeOne = function removeOne(index) {
+  if (this._inPredicate) rejectMutation();
   var i = index;
   // expect a number or return undefined
   if (typeof i !== 'number' || i !== (i | 0)) {
@@ -281,6 +342,7 @@ RingDeque.prototype.removeOne = function removeOne(index) {
  * Remove up to count items starting at a logical index.
  */
 RingDeque.prototype.remove = function remove(index, count = 1) {
+  if (this._inPredicate) rejectMutation();
   const size = this.size();
   if (typeof index !== 'number' || index !== (index | 0)) return undefined;
   if (index < 0) index += size;
@@ -301,6 +363,7 @@ RingDeque.prototype.remove = function remove(index, count = 1) {
  * Remove and/or insert at a logical index.
  */
 RingDeque.prototype.splice = function splice(index, count = 1) {
+  if (this._inPredicate) rejectMutation();
   if (arguments.length <= 2) return this.remove(index, count);
 
   const size = this.size();
@@ -328,6 +391,7 @@ RingDeque.prototype.splice = function splice(index, count = 1) {
  * Soft clear - does not reset capacity.
  */
 RingDeque.prototype.clear = function clear() {
+  if (this._inPredicate) rejectMutation();
   this._list = new Array(this._list.length);
   this._head = 0;
   this._tail = 0;
@@ -446,7 +510,7 @@ RingDeque.prototype._edit = function _edit(
  * @param array
  * @private
  */
-RingDeque.prototype._fromArray = function _fromArray(array) {
+RingDeque.prototype._fromArray = function _fromArray(array, initial) {
   var inputLength = array.length;
   var length = this._capacity
     ? Math.min(inputLength, this._capacity)
@@ -454,7 +518,7 @@ RingDeque.prototype._fromArray = function _fromArray(array) {
   if (length > MAX_LENGTH)
     throw new RangeError('RingDeque maximum length exceeded');
   var start = inputLength - length;
-  var capacity = this._nextPowerOf2(length);
+  var capacity = this._nextPowerOf2(Math.max(length, initial));
 
   this._list = new Array(capacity);
   this._capacityMask = capacity - 1;

@@ -172,6 +172,21 @@ try {
   }
   const cjs = installFixture('commonjs', tarball);
   const esm = installFixture('module', tarball);
+  if (release || mode === 'deno') {
+    const deno = join(root, 'node_modules', 'deno', 'bin.cjs');
+    node([deno, '--version'], esm);
+    node(
+      [
+        deno,
+        'run',
+        '--check',
+        '--cached-only',
+        '--node-modules-dir=manual',
+        'deno.ts',
+      ],
+      esm,
+    );
+  }
   if (release || mode === 'types') {
     writeFileSync(join(esm, 'readme.mts'), example(esm, 'README.md', 'ts'));
     const strict = [

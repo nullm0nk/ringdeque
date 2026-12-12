@@ -26,6 +26,8 @@ const operation = fc.record({
     'get',
     'rotate',
     'replaceAt',
+    'delete',
+    'deleteWhere',
     'removeOne',
     'remove',
     'splice',
@@ -47,9 +49,13 @@ for (const capacity of [0, 1, 3, 9, 31]) {
       fc.property(
         fc.array(item, { maxLength: 60 }),
         fc.array(operation, { maxLength: 180 }),
-        (input, operations) => {
+        fc.integer({ min: 0, max: 48 }),
+        (input, operations, initialCapacity) => {
           const model = capacity ? input.slice(-capacity) : input.slice();
-          const queue = new RingDeque(input.values(), { capacity });
+          const queue = new RingDeque(input.values(), {
+            capacity,
+            initialCapacity,
+          });
           check(queue, model);
           for (const { name, index, count, inserts, value } of operations) {
             const length = model.length;
@@ -95,6 +101,26 @@ for (const capacity of [0, 1, 3, 9, 31]) {
                 actual = queue.get(index);
                 expected = valid ? model[pos] : undefined;
                 break;
+              case 'delete':
+              case 'deleteWhere': {
+                const found =
+                  name === 'delete'
+                    ? model.findIndex(
+                        (entry) => entry === value || Object.is(entry, value),
+                      )
+                    : model.findIndex(
+                        (entry, i) => i >= index && Object.is(entry, value),
+                      );
+                expected = found >= 0;
+                if (expected) model.splice(found, 1);
+                actual =
+                  name === 'delete'
+                    ? queue.delete(value)
+                    : queue.deleteWhere(
+                        (entry, i) => i >= index && Object.is(entry, value),
+                      );
+                break;
+              }
               case 'removeOne':
                 actual = queue.removeOne(index);
                 expected = valid ? model.splice(pos, 1)[0] : undefined;

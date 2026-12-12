@@ -25,6 +25,8 @@ declare class RingDeque<T = unknown> {
   replaceAt(index: number, value: T): T | undefined;
   rotate(steps?: number): void;
 
+  delete(value: T): boolean;
+  deleteWhere(predicate: (value: T, index: number) => boolean): boolean;
   removeOne(index: number): T | undefined;
   remove(index: number, count?: number): T[] | undefined;
   splice(index: number, count?: number, ...items: T[]): T[] | undefined;
@@ -36,6 +38,7 @@ declare class RingDeque<T = unknown> {
 declare namespace RingDeque {
   interface Options {
     capacity?: number;
+    initialCapacity?: number;
   }
 }
 

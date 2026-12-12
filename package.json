@@ -1,6 +1,6 @@
 {
   "name": "ringdeque",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A circular-buffer double-ended queue with CommonJS, ESM, and bundled types.",
   "modificationNotice": "Modified from the Denque 2.1.0 manifest for RingDeque. See UPSTREAM.md.",
   "license": "Apache-2.0",
@@ -47,13 +47,18 @@
     "verify:package": "node scripts/check-pack.mjs verify",
     "test:pack": "node scripts/check-pack.mjs runtime",
     "bench": "node benchmark/compare.cjs",
-    "check:release": "node scripts/check-pack.mjs release"
+    "check:release": "node scripts/check-pack.mjs release",
+    "test:deno": "node scripts/check-pack.mjs deno",
+    "bench:compare": "node --expose-gc benchmark/libraries.cjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
+    "deno": "2.9.9",
+    "denque": "2.1.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "fast-check": "4.11.0",
+    "js-sdsl": "4.4.2",
     "prettier": "3.10.2",
     "publint": "0.3.25",
     "typescript": "6.0.3"
