@@ -420,3 +420,18 @@ is already in both manifests. Push main before tagging the verified commit.
 Node 26.15.0 and npm 12.2.3 passed clean install, lint, formatting, 65 tests,
 actionlint, the v0.1.1 release check and a public npm publish dry run using
 the verified 13-file archive. Live OIDC validation requires the hosted release.
+
+### v0.2.0 scope review
+
+npm reported 0.1.1 as latest. The local v0.1.1 tag resolves to
+7d1ce282fd6d6fc1ef9961bc6ee53f0985fbadd7. All 65 tests passed with zero
+skips. The proposed scope in prompt-v0.2.0.md awaits owner approval.
+
+Baseline npm run bench on Linux x64, Ryzen 5 5600G, Node 26.15.0, seed 1739,
+eight warmups and nine trials targeting 300,000 inputs. Median milliseconds
+at 1,024 / 16,384 items per workload were FIFO 1.5173 / 1.4485, LIFO
+1.4637 / 1.4725, both ends 2.6181 / 2.7076, lookup 1.3186 / 1.2817,
+growth 2.4386 / 2.3078, construction 0.5521 / 0.6861, toArray 0.0790 /
+0.1156, interior 0.1192 / 0.0880 and bounded 1.6049 / 1.4641.
+Temporary samples are in /tmp/ringdeque-011-baseline.jsonl. Repeat the
+comparison against the tag alongside feature work to control for machine load.
