@@ -1,0 +1,60 @@
+{
+  "name": "ringdeque",
+  "version": "0.1.0",
+  "description": "A circular-buffer double-ended queue with CommonJS, ESM, and bundled types.",
+  "modificationNotice": "Modified from the Denque 2.1.0 manifest for RingDeque. See UPSTREAM.md.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "deque",
+    "queue",
+    "circular-buffer",
+    "data-structure"
+  ],
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./src/ringdeque.cjs",
+  "types": "./src/ringdeque.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./src/index.d.mts",
+        "default": "./src/index.mjs"
+      },
+      "require": {
+        "types": "./src/ringdeque.d.cts",
+        "default": "./src/ringdeque.cjs"
+      },
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src/",
+    "CHANGELOG.md",
+    "ROADMAP.md",
+    "LICENSE",
+    "NOTICE",
+    "UPSTREAM.md",
+    "docs/API.md",
+    "docs/MIGRATION.md"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "test": "node --test test/*.test.cjs test/inherited.cjs",
+    "test:types": "node scripts/check-pack.mjs types",
+    "verify:package": "node scripts/check-pack.mjs verify",
+    "test:pack": "node scripts/check-pack.mjs runtime",
+    "bench": "node benchmark/compare.cjs"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "fast-check": "4.11.0",
+    "prettier": "3.10.2",
+    "publint": "0.3.25",
+    "typescript": "6.0.3"
+  }
+}

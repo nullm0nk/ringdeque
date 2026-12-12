@@ -1,0 +1,7 @@
+RingDeque
+
+This product includes software derived from Denque by Invertase Limited.
+Copyright 2018-present Invertase Limited (upstream, as stated in LICENSE).
+Upstream package credit: Invertase and contributor Mike Diarmid (Salakar).
+Source: https://github.com/invertase/denque
+Licensed under the Apache License, Version 2.0. See LICENSE and UPSTREAM.md.

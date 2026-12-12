@@ -1,0 +1,40 @@
+# RingDeque API
+
+> Modified from the Denque 2.1.0 API documentation for RingDeque. See [UPSTREAM.md](../UPSTREAM.md).
+
+## Construction
+
+`new RingDeque<T>(array?, options?)` copies an optional readonly array in front-to-back order. Omission or `undefined` creates an empty deque. Non-array inputs are treated as omitted by JavaScript. Sparse array holes ordinarily read as `undefined`. TypeScript does not track holes, so use an element type including `undefined` if the input can be sparse. Objects remain the same objects, and duplicates and explicit `undefined` are retained.
+
+`options.capacity` is the maximum number of retained items. Omission, zero, and `Infinity` allow unbounded growth up to the implementation limit. Finite positive capacities must be integers no greater than 1,073,741,823. Other values throw `RangeError`. Construction retains the last items when the input exceeds the capacity. A mutation that would require more than the implementation limit throws `RangeError`. Practical limits also depend on available memory.
+
+## Ends and reads
+
+| Operation                             | Result                                                                                                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `push(item)`, `unshift(item)`         | Insert at the back or front and return the resulting length. On overflow, evict at the opposite end. With no argument, return the length without mutation. |
+| `pop()`, `shift()`                    | Remove and return the back or front item, or return `undefined` if empty.                                                                                  |
+| `peek()`, `peekFront()`, `peekBack()` | Read the front (the first two methods) or the back without removing it. Return `undefined` if empty.                                                       |
+| `peekAt(index)`, `get(index)`         | Read the item at the given index, or return `undefined` if invalid.                                                                                        |
+| `length`, `size()`, `isEmpty()`       | Readonly length, length as a method, and a boolean empty check.                                                                                            |
+| `toArray()`                           | A shallow array copy in front-to-back order.                                                                                                               |
+| `clear()`                             | Remove all items, release their references, and return `undefined`. The retention limit and backing length are retained.                                   |
+
+Zero is the front, `-1` is the back, and `-length` is the front of a nonempty deque. Indices must be signed 32-bit integers. When elements can be `undefined`, check the length or index bounds before reading or removing to distinguish that value from absence. An explicitly passed `undefined` is an item. The deque inherits the standard object `toString()` method. Use `toArray()` for contents.
+
+```js
+const queue = new RingDeque([2, 3]);
+queue.unshift(1); // 3
+queue.toArray(); // [1, 2, 3]
+queue.peek(); // 1
+queue.get(-1); // 3
+```
+
+## Interior edits
+
+- `removeOne(index)` returns the removed element, or `undefined` for an invalid index or empty deque.
+- `remove(index, count = 1)` returns the removed elements in order. A positive integer count or `Infinity` is clamped to the number of items remaining. Invalid indices, empty input, and zero or invalid counts return `undefined` without mutation.
+- `splice(index, count = 1, ...items)` delegates to `remove` when there are no insertion items. When inserting, `index` may also equal `length` to append. Zero count inserts and returns `[]`. Positive counts replace up to the end and return the removed items. At `index === length` with a positive count, insertion still occurs and the method returns `undefined`. Invalid indices and invalid counts leave the deque unchanged and return `undefined`.
+- For bounded splice overflow, insertion into an empty deque or before the midpoint of the original length evicts from the back. Otherwise, insertion at or after the midpoint evicts from the front. The return value reports only the explicitly removed items.
+
+Indexed reads and length checks are O(1). End mutations are amortized O(1), with occasional resize costs. Copying, construction, and interior edits can be linear in the input and affected region. Clearing replaces the backing array and may incur allocation costs proportional to backing length.

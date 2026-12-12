@@ -1,0 +1,17 @@
+import Default, { RingDeque, type RingDequeOptions } from 'ringdeque';
+import Require = require('ringdeque');
+
+const options: RingDequeOptions = { capacity: 10 };
+const queue = new RingDeque<number>([1, 2, 3], options);
+queue.push(4);
+queue.peekBack();
+
+const input: readonly string[] = ['a', 'b'];
+const inferred = new Default(input);
+const values: string[] = inferred.toArray();
+const first: string | undefined = inferred.peekFront();
+const removed: string[] | undefined = inferred.splice(-1);
+
+const shared: typeof Require = Default;
+const sharedBack: typeof RingDeque = shared;
+export { values, first, removed, sharedBack };
