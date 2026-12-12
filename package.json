@@ -61,7 +61,7 @@
     "js-sdsl": "4.4.2",
     "prettier": "3.10.2",
     "publint": "0.3.25",
-    "typescript": "6.0.3"
+    "typescript": "7.0.2"
   },
   "repository": {
     "type": "git",
