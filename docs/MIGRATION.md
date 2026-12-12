@@ -1,4 +1,8 @@
-# Migrating to RingDeque 0.2.0
+# Migrating to RingDeque 0.3.0
+
+## From RingDeque 0.2.x
+
+Existing calls can keep their current options. Code that forwards arbitrary properties should check `initialCapacity` because the constructor now validates that option. Use it to reserve space and `capacity` to limit retention. Replace a manual search followed by `removeOne` with `delete(value)` for equality or `deleteWhere(predicate)` for a synchronous boolean test. Keep mutations to the same deque outside the callback.
 
 ## From RingDeque 0.1.x
 

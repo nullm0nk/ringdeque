@@ -507,3 +507,45 @@ until bounds and representative workloads justify it. For #52 the API
 guide demonstrates first-match removal by ID. SameValueZero deletion
 could avoid snapshot copying, while predicate deletion requires a policy
 for reentrant mutation. Both remain design questions.
+
+### v0.3.0 local candidate
+
+The owner approved the remaining four roadmap items. npm reported 0.2.0
+and tag v0.2.0 resolved to 1cc6207. The baseline passed 71 tests. Commit
+afe8449 adds the allocation hint, first-match deletion, Deno checks and
+comparisons. ROADMAP.md links all 12 upstream issues and describes the
+independent work. The owner controls publication.
+
+- The hint ceiling of 1,048,575 bounds preallocation from a hint to 2^20
+  slots including the spare. Retention clamps valid hints, and later shrink
+  can reduce the allocation. Array input still has an indexed fast path.
+- delete uses SameValueZero. deleteWhere requires synchronous boolean
+  results and blocks same-deque mutators until the predicate exits. This
+  prevents stale indices and releases the guard on exceptions. A diagnostic
+  counter variant incremented on writes to estimate bookkeeping costs.
+  In that run guarded FIFO and bounded insertion took 8–14% less time
+  than the counter variant. Unlike counting changes, the guard rejects
+  reentrant writes before they occur. Object mutations are still visible.
+- npm run bench and comparisons against the extracted v0.2.0 runtime ran
+  on Linux x64, Node 26.15.0, seed 1739, eight warmups and nine samples.
+  Across three comparisons no end-operation case showed a repeated slowdown
+  above 10%. The final 1,024-item interior sample was 42% slower, versus
+  19% and 1% in earlier runs. Treat these short timings as noisy. Local
+  logs are /tmp/rd03-compare-* and /tmp/rd03-final-baseline.jsonl.
+- npm run bench:compare produced benchmark/results-0.3.0.jsonl. The
+  matching hint reduced median fill from 0.933 to 0.627 ms and 0.846 to
+  0.538 ms for the two sizes. The independent sequence check caught a
+  js-sdsl 4.4.2 removal mismatch. benchmark/RESULTS.md records the exact
+  exclusion, reproduction and heap measurement limits.
+
+Runtime tests passed 76/76 on Linux Node 22.24.0, 24.24.0 and 26.15.0.
+On Node 26 with npm 12.2.3, npm ci --ignore-scripts reported no audit
+findings. Lint, formatting, strict types, publint, ATTW, packed consumers,
+actionlint and the release rehearsal passed. The added README example
+initially displaced a positional test, so checks now select by heading.
+Deno 2.9.9 ran both the README example and the named/default import fixture
+with type checking, manual node_modules and cached-only resolution. The
+Deno npm launcher uses its locked platform binary. Chromium and coexistence
+with Denque 2.1.0 passed. Hosted CI and the public 0.3.0 import remain
+unverified. The tarball dist/ringdeque.tgz contains 13 files, 17,313 bytes,
+SHA-256 0fcab97722cf8c0c6416ffb2f4ad08fd70225ab169acd761b1754736a8effaaa.

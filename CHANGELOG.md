@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Reserve space at construction with `initialCapacity` independently of the retention limit.
+- Remove the first matching item with `delete` or a synchronous `deleteWhere` predicate.
+- Verify Deno imports against the packed npm artifact and add comparative benchmarks.
+
 ## 0.2.0
 
 - Construct from finite synchronous iterables, including sets, generators and typed arrays. JavaScript now consumes iterable inputs previously treated as empty.

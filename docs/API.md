@@ -12,6 +12,12 @@ Sparse array holes ordinarily read as `undefined`. TypeScript does not track hol
 
 `options.capacity` is the maximum number of retained items. Omission, zero, and `Infinity` allow unbounded growth up to the implementation limit. Finite positive capacities must be integers no greater than 1,073,741,823. Other values throw `RangeError`. Construction retains the last items when the input exceeds the capacity. A mutation that would require more than the implementation limit throws `RangeError`. Practical limits also depend on available memory.
 
+### Reserving space
+
+`initialCapacity` hints how many elements you expect to store initially. Use an integer from 0 through 1,048,575. Invalid hints throw `RangeError` before the input is read, even with a smaller retention limit. Zero or omission uses the usual allocation strategy. The ceiling bounds the requested reservation to 2²⁰ backing slots including the spare slot.
+
+A positive retention limit caps the hint. The constructor takes the larger of the effective hint and the retained array input length, adds a spare slot and rounds up to a power of two with a minimum of four slots. For example, a hint of 1,024 reserves 2,048 slots. A hint can reduce growth during a fill, but overestimating can waste space. The deque can grow beyond the hint and shrink below it. Clearing preserves the current backing length.
+
 ## Ends and reads
 
 | Operation                             | Result                                                                                                                                                     |
@@ -40,20 +46,21 @@ queue.get(-1); // 3
 - `replaceAt(index, value)` overwrites one existing slot in O(1) and returns the previous item. It accepts the same indices as `peekAt`. Invalid indices and an omitted value return `undefined` without mutation. Passing `undefined` explicitly stores it. Length and capacity stay fixed.
 - `rotate(steps = 1)` moves the back item to the front for each positive step and the front item to the back for each negative step. It returns `undefined`. Invalid steps throw RangeError before mutation, even on an empty deque. Use safe integers. Zero, full turns, and rotation of fewer than two items have no effect. For length n and normalized rightward distance k, rotation moves min(k, n − k) items with O(1) extra space and preserves the backing allocation.
 
-### Remove the first matching object
+## First-match deletion
 
-Iterate with an index and stop immediately after removal. The snapshot keeps the original indices, so continuing to remove by those indices could target the wrong object.
+Both methods scan from front to back, remove at most one element and return a boolean indicating success. They take O(n) time and O(1) extra space, excluding callback work.
+
+- `delete(value)` uses SameValueZero equality. NaN matches NaN, both signed zeros match and objects match by identity. Calling it with no argument returns false in JavaScript. Pass `undefined` explicitly to remove an undefined item.
+- `deleteWhere(predicate)` calls a synchronous function with the value and zero-based logical index. It stops at the first true result. A nonfunction or a result other than a boolean throws `TypeError`. A throwing predicate propagates its error before deletion.
+
+Inside the predicate, reading the deque and mutating another deque are allowed. Calling any mutating method on this deque, including nested deletion, throws `TypeError` before the call can change its contents. This protection ends when the callback returns or throws. Changes to shared objects or other external state remain visible.
 
 ```js
-const jobs = new RingDeque([{ id: 8 }, { id: 12 }, { id: 8 }]);
-let index = 0;
-for (const job of jobs) {
-  if (job.id === 8) {
-    jobs.removeOne(index);
-    break;
-  }
-  index++;
-}
+const jobs = new RingDeque([{ id: 8 }, { id: 12 }, { id: 8 }], {
+  initialCapacity: 16,
+});
+jobs.delete({ id: 8 }); // false, a different object
+jobs.deleteWhere((job) => job.id === 8); // true
 jobs.toArray(); // [{ id: 12 }, { id: 8 }]
 ```
 

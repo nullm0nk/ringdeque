@@ -15,7 +15,7 @@ dependencies and one canonical circular-buffer implementation. Target Node.js
   Reconcile it with actual repository evidence and the owner's latest direction.
   Update it after material work, without duplicating this entire file.
 - `ROADMAP.md` is the public-facing release plan and upstream request backlog.
-  v0.2.0 features are planned, not implemented or authorized by the v0.1.0 task.
+  v0.2.0 shipped separately. The approved v0.3.0 scope is in prompt-v0.3.0.md.
   Before beginning a later release, create a focused task specification based on
   the roadmap and actual baseline; obtain owner approval for its scope.
 - Inspect the real tree, configuration and source revision before trusting any
@@ -115,7 +115,9 @@ npm test
 npm run test:types
 npm run verify:package
 npm run test:pack
+npm run test:deno
 npm run bench
+npm run bench:compare
 ```
 
 Use `node:test` and `node:assert/strict` (or an equally small justified existing

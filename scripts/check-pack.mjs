@@ -54,14 +54,17 @@ const allowed = [
 ].sort();
 const compiler = join(root, 'node_modules', 'typescript', 'bin', 'tsc');
 
-function example(consumer, file, language, number = 1) {
+function example(consumer, file, language, heading) {
   const source = readFileSync(
     join(consumer, 'node_modules', 'ringdeque', file),
     'utf8',
   );
   const start = '```' + language + '\n';
-  const block = source.split(start)[number];
-  assert.ok(block, `Missing ${language} example in ${file}`);
+  const section = source
+    .split('\n## ')
+    .find((part) => part.startsWith(heading + '\n'));
+  const block = section?.split(start)[1];
+  assert.ok(block, `Missing ${language} example in ${file} under ${heading}`);
   return block.split('```')[0];
 }
 
@@ -175,20 +178,29 @@ try {
   if (release || mode === 'deno') {
     const deno = join(root, 'node_modules', 'deno', 'bin.cjs');
     node([deno, '--version'], esm);
-    node(
-      [
-        deno,
-        'run',
-        '--check',
-        '--cached-only',
-        '--node-modules-dir=manual',
-        'deno.ts',
-      ],
-      esm,
+    writeFileSync(
+      join(esm, 'readme-deno.ts'),
+      example(esm, 'README.md', 'ts', 'Deno'),
     );
+    for (const fixture of ['deno.ts', 'readme-deno.ts']) {
+      node(
+        [
+          deno,
+          'run',
+          '--check',
+          '--cached-only',
+          '--node-modules-dir=manual',
+          fixture,
+        ],
+        esm,
+      );
+    }
   }
   if (release || mode === 'types') {
-    writeFileSync(join(esm, 'readme.mts'), example(esm, 'README.md', 'ts'));
+    writeFileSync(
+      join(esm, 'readme.mts'),
+      example(esm, 'README.md', 'ts', 'Usage'),
+    );
     const strict = [
       '--strict',
       '--skipLibCheck',
@@ -233,14 +245,14 @@ try {
   if (release || mode === 'runtime') {
     node(['runtime.cjs'], cjs);
     node(['runtime.mjs'], esm);
-    const readme = example(cjs, 'README.md', 'js');
+    const readme = example(cjs, 'README.md', 'js', 'Usage');
     writeFileSync(
       join(cjs, 'readme.cjs'),
       readme +
         "require('node:assert/strict').deepEqual([queue.toArray(), stack.toArray()], [[2, 3], ['first']]);",
     );
     node(['readme.cjs'], cjs);
-    const api = example(cjs, 'docs/API.md', 'js');
+    const api = example(cjs, 'docs/API.md', 'js', 'Ends and reads');
     writeFileSync(
       join(cjs, 'api.cjs'),
       "const RingDeque = require('ringdeque');\n" +
@@ -251,7 +263,7 @@ try {
     node(
       [
         '-e',
-        example(cjs, 'README.md', 'js', 2) +
+        example(cjs, 'README.md', 'js', 'Iteration and rotation') +
           "require('node:assert/strict').deepEqual([...turns], ['Lee', 'Jo', 'Ada']);",
       ],
       cjs,
@@ -260,8 +272,16 @@ try {
       [
         '-e',
         "const RingDeque = require('ringdeque');\n" +
-          example(cjs, 'docs/API.md', 'js', 2) +
+          example(cjs, 'docs/API.md', 'js', 'First-match deletion') +
           "require('node:assert/strict').deepEqual(jobs.toArray(), [{id:12},{id:8}]);",
+      ],
+      cjs,
+    );
+    node(
+      [
+        '-e',
+        example(cjs, 'README.md', 'js', 'Reserving space and removing jobs') +
+          "require('node:assert/strict').equal(jobs.length, 0);",
       ],
       cjs,
     );

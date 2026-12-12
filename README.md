@@ -10,7 +10,7 @@ RingDeque is a double-ended queue backed by a circular buffer. It has zero runti
 
 ## Why RingDeque?
 
-RingDeque builds on Denque's circular buffer with modern imports, accurate types, and fixes for wrapped edits and removed references. The [roadmap](ROADMAP.md) describes the community requests planned for the next release.
+RingDeque builds on Denque's circular buffer with modern imports, accurate types, and fixes for wrapped edits and removed references. The [roadmap](ROADMAP.md) maps each of the 12 open requests in the archived project to RingDeque features, documentation or verification results.
 
 ## Install
 
@@ -49,7 +49,33 @@ Use `push` and `unshift` to insert at the back and front, and `pop` and `shift` 
 
 End operations are amortized O(1) and reads by index are O(1). Interior edits, resizing, and copying can take linear time. See the [API reference](docs/API.md) for return values, negative indices, sparse arrays, and bounded splice behavior. The [migration guide](docs/MIGRATION.md) covers changes from Denque.
 
-## Iteration and rotation in 0.2.0
+## Reserving space and removing jobs
+
+Use `initialCapacity` for the expected starting size and `capacity` for the retention limit. Both deletion methods stop at the first match.
+
+```js
+const RingDeque = require('ringdeque');
+const jobs = new RingDeque(undefined, { initialCapacity: 64, capacity: 500 });
+const first = { id: 1 };
+jobs.push(first);
+jobs.push({ id: 2 });
+jobs.delete(first); // true, by identity
+jobs.deleteWhere((job) => job.id === 2); // true, by ID
+```
+
+## Deno
+
+Deno 2.9.9 passed type and runtime checks against the locally installed npm package on Linux. Use the npm specifier in a Deno TypeScript module.
+
+```ts
+import { RingDeque } from 'npm:ringdeque';
+
+const queue = new RingDeque([1, 2, 3]);
+queue.rotate();
+console.log([...queue]); // [3, 1, 2]
+```
+
+## Iteration and rotation
 
 Use a deque to cycle through a turn order. Positive steps move the last item to the front. A negative step moves the first item to the back.
 
@@ -67,7 +93,7 @@ Each iterator takes a shallow snapshot when created. Later edits leave its order
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for the upstream requests and remaining design questions.
+See [ROADMAP.md](ROADMAP.md) for issue coverage and the [benchmark report](https://github.com/nullm0nk/ringdeque/blob/main/benchmark/RESULTS.md) for reproducible comparisons.
 
 ## License and attribution
 
