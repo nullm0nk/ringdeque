@@ -387,3 +387,13 @@ After the foundation review, prepare and approve a separate
 `prompt-v0.2.0.md` covering iteration, iterable construction, replacement and
 rotation, with the allocation and value-removal proposals still gated by their
 roadmap criteria.
+
+### Hosted CI follow-up
+
+[Run 48986318908](https://github.com/nullm0nk/ringdeque/actions/runs/48986318908)
+passed Linux Node 22/24/26 and macOS Node 24 at 6c90309. Windows Node 24
+failed at format:check after lint passed. A Linux checkout with Git
+core.autocrlf=true reproduced 31 Prettier warnings. With .gitattributes
+enforcing LF for text, a fresh checkout under that Git setting passed
+npm ci --ignore-scripts and all six workflow checks on Node 24.24.0.
+Hosted Windows confirmation is pending.
