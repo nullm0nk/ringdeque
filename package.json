@@ -52,7 +52,7 @@
     "bench:compare": "node --expose-gc benchmark/libraries.cjs"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
+    "@arethetypeswrong/cli": "0.18.6",
     "deno": "2.9.9",
     "denque": "2.1.0",
     "esbuild": "0.28.2",
